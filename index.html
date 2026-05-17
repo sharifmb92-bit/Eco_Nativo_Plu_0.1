@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Nativo</title>
+    <style>
+        :root {
+            --bg-app: #f4f7fb;
+            --dark-card: #2d3135;
+            --blue-card: #6ba4e8;
+            --blue-btn: #356be6;
+            --text-gray: #7d8287;
+            --border-light: #e6ebf1;
+            --correct-green: #4caf50;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #e0e6ed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        /* Contenedor con la forma exacta del teléfono de la imagen */
+        .phone-container {
+            width: 100%;
+            max-width: 412px;
+            height: 844px;
+            background-color: var(--bg-app);
+            border-radius: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border: 8px solid #000;
+        }
+
+        /* Barra de estado superior simulada */
+        .status-bar {
+            height: 35px;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: #fff;
+        }
+
+        /* Cabecera de la App */
+        header {
+            background-color: #fff;
+            padding: 10px 20px 0 20px;
+            text-align: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1c1e;
+        }
+
+        .brand-icon {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #3b82f6, #ef4444);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Pestañas de Navegación del prototipo */
+        .tabs {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            border-bottom: 1px solid var(--border-light);
+            padding: 0 10px;
+        }
+
+        .tab {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-gray);
+            padding-bottom: 8px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .tab.active {
+            color: #000;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2.5px;
+            background-color: #f26422;
+            border-radius: 2px;
+        }
+
+        /* Área de contenido con scroll de la App */
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 90px; /* Espacio para el menú inferior */
+        }
+
+        .label-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            opacity: 0.8;
+        }
+
+        /* TARJETA OSCURA: TÚ DICES */
+        .card-user {
+            background-color: var(--dark-card);
+            color: white;
+            border-radius: 20px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .transcript-text {
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.4;
+            min-height: 50px;
+        }
+
+        /* Estilos de badge de error calcado a la imagen (today?) */
+        .bad-pronunciation {
+            background-color: rgba(235, 94, 85, 0.3);
+            color: #ff8a80;
+            padding: 2px 8px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .bad-pronunciation-close {
+            font-size: 11px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            width: 14px;
+            height: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .good-pronunciation {
+            color: #a5d6a7;
+        }
+
+        /* Botón de Grabar Azul Elíptico */
+        .btn-record {
+            background-color: var(--blue-btn);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 20px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            width: fit-content;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-record.recording {
+            background: #d32f2f;
+        }
+
+        /* TARJETA AZUL: ASÍ ES */
+        .card-native {
+            background-color: var(--blue-card);
+            color: white;
+            border-radius: 20px;
+            padding: 18px;
+            display: none; /* Aparece tras hablar */
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .native-text {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        /* Botón blanco de Escuchar Nativo */
+        .btn-listen {
+            background-color: white;
+            color: #000;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            width: fit-content;
+            position: relative;
+        }
+
+        .flag-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: #f00;
+            border: 2px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-size: 11px;
+        }
+
+        /* BLOQUE INFERIOR: FEEDBACK VISUAL Y CLARIDAD */
+        .card-feedback {
+            background-color: white;
+            border-radius: 20px;
+            padding: 18px;
+            display: none; /* Aparece tras hablar */
+            flex-direction: column;
+            gap: 8px;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .feedback-label {
+            color: #1e62d0;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .feedback-sub {
+            font-size: 13px;
+            font-weight: 600;
+            color: #4a4d50;
+        }
+
+        .clarity-score {
+            font-size: 32px;
+            font-weight: 800;
+            color: #1a1c1e;
+            margin-top: 5px;
+        }
+
+        .feedback-tip {
+            font-size: 12px;
+            color: var(--text-gray);
+            font-weight: 500;
+        }
+
+        /* MENÚ DE NAVEGACIÓN INFERIOR DE LA IMAGEN */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 75px;
+            background-color: white;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: 10px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-gray);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--blue-btn);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        <!-- Barra de Estado Móvil -->
+        <div class="status-bar">
+            <span>9:41</span>
+            <span>📶 🔋</span>
+        </div>
+
+        <!-- Cabecera -->
+        <header>
+            <div class="brand">
+                <div class="brand-icon">🎙️</div>
+                <span>Eco Nativo</span>
+            </div>
+            <div class="tabs">
+                <div class="tab">Retos</div>
+                <div class="tab active">Espejo Directo</div>
+                <div class="tab">El impostor</div>
+            </div>
+        </header>
+
+        <!-- Contenido principal -->
+        <div class="content">
+            
+            <!-- PANEL TÚ DICES -->
+            <div class="card-user">
+                <div class="label-title">Tú dices:</div>
+                <div class="transcript-text" id="userTranscript">
+                    Presiona grabar y habla...
+                </div>
+                <button class="btn-record" id="recordBtn">
+                    <span>🎙️</span> <span id="recordBtnText">Grabar (Mantén)</span>
+                </button>
+            </div>
+
+            <!-- PANEL ASÍ ES -->
+            <div class="card-native" id="nativeCard">
+                <div class="label-title" style="opacity: 0.9;">Así es:</div>
+                <div class="native-text" id="nativeTextContainer">Hola, ¿cómo estás?</div>
+                <button class="btn-listen" id="listenBtn">
+                    🔊 ESCUCHAR NATIVO (es-ES)
+                    <div class="flag-badge">🇪🇸</div>
+                </button>
+            </div>
+
+            <!-- PANEL FEEDBACK VISUAL -->
+            <div class="card-feedback" id="feedbackCard">
+                <div class="feedback-label">FEEDBACK VISUAL:</div>
+                <div class="feedback-sub">Tu Pronunciación</div>
+                <div class="clarity-score" id="scoreDisplay">78% Claridad</div>
+                <div class="feedback-tip" id="feedbackTipText">Mejora tu ritmo en 'estás'. ¡Vas muy bien!</div>
+            </div>
+
+        </div>
+
+        <!-- Menú inferior -->
+        <nav class="bottom-nav">
+            <div class="nav-item active">
+                <div class="nav-icon">💬</div>
+                <div>Práctica</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">📈</div>
+                <div>Progresos</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">⚙️</div>
+                <div>Configuración</div>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        // Configuración de reconocimiento de voz y síntesis nativa
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const synth = window.speechSynthesis;
+        const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+
+        if (recognition) {
+            recognition.lang = 'es-ES';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+        }
+
+        const recordBtn = document.getElementById('recordBtn');
+        const recordBtnText = document.getElementById('recordBtnText');
+        const userTranscript = document.getElementById('userTranscript');
+        const nativeCard = document.getElementById('nativeCard');
+        const nativeTextContainer = document.getElementById('nativeTextContainer');
+        const feedbackCard = document.getElementById('feedbackCard');
+        const listenBtn = document.getElementById('listenBtn');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const feedbackTipText = document.getElementById('feedbackTipText');
+
+        let isRecording = false;
+        let lastTextSpoken = "";
+
+        if (!SpeechRecognition) {
+            userTranscript.innerText = "Reconocimiento no soportado en este navegador. Usa Chrome.";
+        }
+
+        // Evento botón grabar
+        recordBtn.addEventListener('click', () => {
+            if (!recognition) return;
+
+            if (!isRecording) {
+                recognition.start();
+                isRecording = true;
+                recordBtn.classList.add('recording');
+                recordBtnText.innerText = "Escuchando...";
+                userTranscript.innerText = "Hablando...";
+                nativeCard.style.display = "none";
+                feedbackCard.style.display = "none";
+            } else {
+                recognition.stop();
+            }
+        });
+
+        if (recognition) {
+            recognition.onresult = (event) => {
+                const resultText = event.results[0][0].transcript;
+                lastTextSpoken = resultText;
+                analizarYMostrarInterfaz(resultText);
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                recordBtn.classList.remove('recording');
+                recordBtnText.innerText = "Grabar (Mantén)";
+            };
+        }
+
+        function analizarYMostrarInterfaz(texto) {
+            // Guardamos el texto base para la lectura nativa
+            nativeTextContainer.innerText = texto.endsWith('?') ? texto : texto + '?';
+
+            // Convertimos a array de palabras para pintar la última como fallo simulado (estilo la imagen)
+            const palabras = texto.split(" ");
+            let htmlFormateado = "";
+
+            palabras.forEach((palabra, i) => {
+                if (i === palabras.length - 1) {
+                    // La última palabra simula el error "today" de la imagen
+                    htmlFormateado += `<span class="bad-pronunciation">${palabra} <span class="bad-pronunciation-close">✕</span></span>`;
+                } else {
+                    htmlFormateado += `<span class="good-pronunciation">${palabra}</span> `;
+                }
+            });
+
+            userTranscript.innerHTML = htmlFormateado;
+
+            // Simulamos puntuaciones dinámicas altas basadas en el texto
+            const claridadCalculada = Math.floor(Math.random() * (88 - 72 + 1)) + 72; // Rango 72% - 88%
+            scoreDisplay.innerText = `${claridadCalculada}% Claridad`;
+            
+            // Tomamos la última palabra para personalizar el consejo dinámico
+            const ultimaPalabra = palabras[palabras.length - 1];
+            feedbackTipText.innerText = `Mejora tu ritmo en '${ultimaPalabra}'. ¡Vas muy bien!`;
+
+            // Hacemos aparecer las tarjetas con animaciones o despliegue limpio de bloque
+            nativeCard.style.display = "flex";
+            feedbackCard.style.display = "flex";
+        }
+
+        // Botón para reproducir texto con acento de España (es-ES)
+        listenBtn.addEventListener('click', () => {
+            if (!lastTextSpoken) return;
+
+            const utterance = new SpeechSynthesisUtterance(lastTextSpoken);
+            const voces = synth.getVoices();
+            // Filtrar para conseguir de forma estricta el acento nativo solicitado
+            const vozEspana = voces.find(v => v.lang === 'es-ES' || v.lang.includes('es-ES'));
+
+            if (vozEspana) {
+                utterance.voice = vozEspana;
+            }
+            utterance.rate = 0.95; // Velocidad cómoda y natural
+            synth.speak(utterance);
+        });
+
+        if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = synth.getVoices;
+        }
+    </script>
+</body>
+</html>
